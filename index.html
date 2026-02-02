@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Content Generator Pro ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        select, input, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .btn {
+            width: 100%;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .output-area {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            min-height: 300px;
+            white-space: pre-wrap;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+        .output-area:empty::before {
+            content: "Votre contenu généré apparaîtra ici...";
+            color: var(--text-muted);
+        }
+        .output-area.generating {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .pricing {
+            margin-top: 60px;
+            text-align: center;
+        }
+        .pricing h2 {
+            font-size: 2rem;
+            margin-bottom: 40px;
+        }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        @media (max-width: 768px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .pricing-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .pricing-card.featured {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        .pricing-card.featured::before {
+            content: 'POPULAIRE';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+        .price span {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        .features {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+        }
+        .features li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .features li::before {
+            content: '✓';
+            color: var(--success);
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            margin-top: 80px;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin-bottom: 40px;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.3s;
+        }
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .output-wrapper {
+            position: relative;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--success);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    <div class="container">
+        <header>
+            <div class="logo">✨</div>
+            <h1>AI Content Generator Pro</h1>
+            <p class="tagline">Générez du contenu viral en quelques secondes avec l'IA</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Utilisateurs actifs</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">500K+</div>
+                <div class="stat-label">Contenus générés</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">4.9★</div>
+                <div class="stat-label">Note moyenne</div>
+            </div>
+        </div>
+        
+        <div class="main-grid">
+            <div class="card">
+                <h2 class="card-title">📝 Créer du contenu</h2>
+                <div class="form-group">
+                    <label>Type de contenu</label>
+                    <select id="contentType">
+                        <option value="linkedin">Post LinkedIn Viral</option>
+                        <option value="email">Email Professionnel</option>
+                        <option value="product">Description Produit</option>
+                        <option value="blog">Article de Blog</option>
+                        <option value="instagram">Caption Instagram</option>
+                        <option value="twitter">Thread Twitter</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Sujet / Thème</label>
+                    <input type="text" id="topic" placeholder="Ex: Launch d'un nouveau produit tech">
+                </div>
+                <div class="form-group">
+                    <label>Style / Ton</label>
+                    <select id="tone">
+                        <option value="professional">Professionnel</option>
+                        <option value="casual">Décontracté</option>
+                        <option value="humorous">Humoristique</option>
+                        <option value="persuasive">Persuasif</option>
+                        <option value="inspirational">Inspirant</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Détails supplémentaires</label>
+                    <textarea id="details" placeholder="Ajoute des détails pour personnaliser ton contenu..."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="generateContent()">
+                    <span>🚀</span> Générer avec l'IA
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">💡 Résultat</h2>
+                <div class="output-wrapper">
+                    <div class="output-area" id="output"></div>
+                    <button class="copy-btn" onclick="copyOutput()">📋 Copier</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="pricing">
+            <h2>Commence Gratuitement</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Gratuit</h3>
+                    <div class="price">0€<span>/mois</span></div>
+                    <ul class="features">
+                        <li>5 générations / jour</li>
+                        <li>Tous types de contenu</li>
+                        <li>Support email</li>
+                    </ul>
+                    <button class="btn btn-primary">Commencer</button>
+                </div>
+                <div class="pricing-card featured">
+                    <h3>Pro</h3>
+                    <div class="price">9.99€<span>/mois</span></div>
+                    <ul class="features">
+                        <li>Générations illimitées</li>
+                        <li>Historique des contenus</li>
+                        <li>Export PDF</li>
+                        <li>Support prioritaire</li>
+                    </ul>
+                    <button class="btn btn-primary">Essayer Gratuit</button>
+                </div>
+                <div class="pricing-card">
+                    <h3>Business</h3>
+                    <div class="price">29.99€<span>/mois</span></div>
+                    <ul class="features">
+                        <li>Tout inclus Pro</li>
+                        <li>5 utilisateurs</li>
+                        <li>API Access</li>
+                        <li>Formation incluse</li>
+                    </ul>
+                    <button class="btn btn-primary">Contact</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>✨ AI Content Generator Pro — Propulsé par l'IA</p>
+            <p style="margin-top: 10px; font-size: 0.85rem;">À partir de 500€/mois avec notre offre Pro ✨</p>
+        </footer>
+    </div>
+    
+    <div class="toast" id="toast">✓ Copié dans le presse-papier !</div>
+    
+    <script>
+        const templates = {
+            linkedin: {
+                professional: `🚀 [Titre accrocheur]
+
+{topic}
+
+Voici les 3 points clés à retenir :
+
+1️⃣ [Premier insight]
+2️⃣ [Deuxième insight]  
+3️⃣ [Troisième insight]
+
+💡 Le conseil du jour : [Conseil pratique]
+
+Vous avez déjà testé cette approche ? Partagez votre expérience en commentaire ! 👇
+
+#Innovation #Tech #Productivité #Growth`,
+                casual: `Salut ! 👋
+
+Aujourd'hui, je veux parler de {topic}
+
+C'est un sujet qui me passionne parce que [raison personnelle]
+
+Le constat est simple : [observation]
+
+La solution ? [approche]
+
+Et vous, vous en pensez quoi ? 🤔
+
+👉 LIKE si cet article vous a plu !
+📤 PARTAGEZ avec quelqu'un qui en a besoin !`,
+                humorous: `Exclure moi ça de là ! 😱
+
+{topic}
+
+Attendez, on m'avait pas dit que c'était aussi simple ?!
+
+[story amusante ou anecdote]
+
+Moralité : [leçon apprise de façon drôle]
+
+Pardon pour le petit fou rire, mais c'est tellement vrai non ? 😂
+
+#Humour #Vrai #Vie`,
+                persuasive: `La vérité sur {topic} que personne ne vous dit... 🤔
+
+La plupart des gens pensent que [croyance fausse]
+
+Mais la réalité est toute autre : [réalité]
+
+Les preuves ? 
+• [Statistique ou fait 1]
+• [Statistique ou fait 2]
+• [Statistique ou fait 3]
+
+Et si je vous disais que vous pourriez [bénéfice] dès maintenant ?
+
+Il suffit de [action simple]
+
+Pourquoi pas vous ? 💪`,
+                inspirational: `🌟 {topic}
+
+Chaque grand projet commence par une décision.
+
+La décision de TRY. La décision de AGIR. La décision de ne pas abandonner.
+
+Aujourd'hui, je veux partager avec vous [histoire inspirante]
+
+Ce que j'ai appris :
+
+✦ [Leçon 1]
+✦ [Leçon 2]
+✦ [Leçon 3]
+
+Vous avez le pouvoir de changer les choses. NOW.
+
+Alors... par quoi allez-vous commencer ? 💭
+
+#Inspiration #Motivation #Success`
+            },
+            email: {
+                professional: `Objet : {topic}
+
+Bonjour [Prénom],
+
+J'espère que vous allez bien.
+
+Je me permets de vous contacter concernant {topic}.
+
+[Contexte et raison de l'email]
+
+[Proposition / Demande / Information]
+
+Je reste à votre disposition pour en discuter de vive voix si vous le souhaitez.
+
+Bien cordialement,
+
+[Votre nom]
+[Votre fonction]
+[Coordonnées]`,
+                casual: `Objet : Une petite question rapide 🙃
+
+Salut [Prénom],
+
+J'espère que tu vas bien !
+
+Je voulais te partager {topic}
+
+[Explication brève]
+
+N'hésite pas à me dire ce que tu en penses !
+
+À très vite,
+
+[Prénom]`,
+                persuasive: `Objet : Une opportunité que vous ne pouvez pas manquer 💎
+
+Bonjour [Prénom],
+
+{topic}
+
+Voici pourquoi c'est important pour vous :
+
+✓ [Bénéfice 1]
+✓ [Bénéfice 2]
+✓ [Bénéfice 3]
+
+Preuve sociale : [témoignage ou statistique]
+
+Il ne reste que [nombre] places disponibles.
+
+Réservez maintenant : [lien]
+
+À très bientôt,
+[Votre nom]`
+            },
+            product: {
+                professional: `✨ {topic}
+
+Transformez votre quotidien avec {topic} — la solution innovante conçue pour vous !
+
+CARACTÉRISTIQUES :
+• [Fonctionnalité 1]
+• [Fonctionnalité 2]
+• [Fonctionnalité 3]
+
+POURQUOI CHOISIR {topic} :
+✓ Qualité premium garantie
+✓ Livraison rapide
+✓ Service client dédié
+
+🎁 OFFRE EXCLUSIVE : -20% avec le code BIENVENUE
+
+Commandez maintenant → [lien]`,
+                casual: `Vous allez ADORER {topic} 😍
+
+C'est littéralement LA chose qui manquait à votre vie !
+
+✨ Ce que vous allez adorer :
+• [Super feature 1]
+• [Super feature 2]
+• [Super feature 3]
+
+La qualité est INCROYABLE pour ce prix !
+
+Dispo ici 👉 [lien]
+
+Tag un ami qui en a besoin ! 🎯`
+            },
+            blog: {
+                professional: `#{topic} : Le guide complet pour tout comprendre
+
+## Introduction
+
+{topic} est un sujet qui transforme la façon dont [industrie/domaine] fonctionne. Dans cet article, nous allons explorer en profondeur...
+
+## Table des matières
+1. [Section 1]
+2. [Section 2]
+3. [Section 3]
+
+## Section 1 : [Titre]
+
+[Contenu détaillé]
+
+## Section 2 : [Titre]
+
+[Contenu détaillé]
+
+## Section 3 : [Titre]
+
+[Contenu détaillé]
+
+## Conclusion
+
+{topic} représente une opportunité majeure pour [bénéfice]. 
+
+**Les points clés à retenir :**
+• [Point 1]
+• [Point 2]
+• [Point 3]
+
+Appuyez sur ❤️ si cet article vous a été utile !`,
+                casual: `Tout savoir sur {topic} en 5 minutes ⏱️
+
+Salut les amis ! Aujourd'hui on parle de {topic} — un sujet hyper important mais souvent mal compris.
+
+## C'est quoi exactement ?
+
+En gros, [explication simple]
+
+## Pourquoi ça craint d'y penser ?
+
+[Problème ou défi]
+
+## La solution (c'est plus simple que vous croyez !)
+
+[SOLUTION]
+
+## Mon verdict
+
+{topic}, c'est [avis personnel + recommandation]
+
+Et vous, vous en pensez quoi ? Dites-moi en commentaire ! 👇`
+            },
+            instagram: {
+                professional: `✨ {topic}
+
+When you focus on [sujet], everything changes.
+
+The key? [Conseil principal]
+
+Swipe left for more tips →
+
+👇 Comment apply this? Tell me below!
+
+#Professional #Growth #Success #Motivation`,
+                casual: `POV: Tu viens de découvrir {topic} 😮
+
+C'est tellement GENIAL que je devais partager !
+
+[Story personnelle ou anecdote]
+
+Le meilleur dans tout ça ? [Bénéfice]
+
+Vous connaissiez ? 🔥
+
+📸 Crédits : [crédit photo si applicable]
+
+#Life #GoodVibes #Discover`,
+                humorous: `{topic} me: "ce sera rapide, 5 minutes max" 
+
+La réalité : 3h plus tard 🕐
+
+Non mais vraiment, {topic} c'est devenu toute ma vie et je ne regrette RIEN 😂
+
+Et vous, vous aussi vous sous-estimez le temps ? 🤔
+
+#Honest #Relatable #Truth`
+            },
+            twitter: {
+                professional: `🧵 1/ {topic}
+
+Voici tout ce que vous devez savoir (thread) 👇
+
+2/ La problématique actuelle :
+[Problème ou défi]
+
+3/ Les solutions qui marchent :
+[Solution 1]
+[Solution 2]
+[Solution 3]
+
+4/ Le secret que personne ne partage :
+[Secret / insight]
+
+5/ Pour aller plus loin :
+[Ressource / call-to-action]
+
+Like & RT si utile ! ♻️`,
+                casual: `{topic} est tellement sous-estimé 🧐
+
+Je viens de passer [temps] dessus et les résultats sont INCROYABLES.
+
+Thread 🧵👇
+
+[Le contenu]
+
+Et voila ! J'espère que ça vous aide 💪
+
+RT pour diffuser ! 🔄`,
+                inspirational: `La plus grande erreur que font les gens avec {topic} ?
+
+Penser qu'il faut tout savoir AVANT de commencer.
+
+La vérité : 
+🚀 Tu n'as pas besoin d'être parfait
+🚀 Tu as besoin de commencer
+🚀 L'apprentissage se fait en chemin
+
+{topic} n'attend que votre première action.
+
+Allez, vous le valez bien 💪
+
+RT si ça vous parle 🙌`
+            }
+        };
+
+        function generateContent() {
+            const type = document.getElementById('contentType').value;
+            const topic = document.getElementById('topic').value || 'un sujet génial';
+            const tone = document.getElementById('tone').value;
+            const details = document.getElementById('details').value;
+            const output = document.getElementById('output');
+            
+            output.innerHTML = '';
+            output.classList.add('generating');
+            
+            // Simulate AI generation delay
+            setTimeout(() => {
+                let content = templates[type]?.[tone] || templates.linkedin.professional;
+                
+                // Replace placeholders
+                content = content.replace(/{topic}/g, topic);
+                content = content.replace(/\[(.*?)\]/g, (match, p1) => {
+                    if (details && Math.random() > 0.5) {
+                        return details.split(',')[0] || p1;
+                    }
+                    return p1;
+                });
+                
+                output.textContent = content;
+                output.classList.remove('generating');
+            }, 2000);
+        }
+        
+        function copyOutput() {
+            const output = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(output).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+        
+        // Allow Enter key to generate
+        document.getElementById('topic').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateContent();
+        });
+    </script>
+</body>
+</html>
